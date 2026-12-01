@@ -17,19 +17,19 @@ Alternativa descartada: se descartó una página tradicional para obtener una na
 Razón y costo aceptado: El costo es manejar un contrato REST, CORS y estados separados de frontend y backend.|
 
 | Construir una API única para las operaciones del negocio
-Alternativa descartada: Consultas directas desde el frontend a la base de datos, La API mantiene la autenticación y las reglas de negocio fuera de la interfaz. 
+Alternativa descartada: Consultas directas desde el frontend a la base de datos, La API mantiene la autenticación y las reglas de negocio fuera de la interfaz.
 Razón y costo aceptadoSe acepta un nivel adicional de comunicación HTTP y diseño de endpoints. |
 
-| Usar un monolito modular con módulos por dominio 
-Alternativa descartada: Microservicios independientes, Es apropiado para un equipo pequeño y permite operar un solo backend con una sola base de datos. 
+| Usar un monolito modular con módulos por dominio
+Alternativa descartada: Microservicios independientes, Es apropiado para un equipo pequeño y permite operar un solo backend con una sola base de datos.
 Razón y costo aceptado: El costo es que todos los módulos comparten proceso y recursos de despliegue. |
 
-| Organizar el backend en controladores, servicios y repositories 
-Alternativa descartada: Lógica concentrada en los controladores o acceso directo desde toda la aplicación, Las responsabilidades quedan separadas y se pueden probar las reglas de negocio. 
+| Organizar el backend en controladores, servicios y repositories
+Alternativa descartada: Lógica concentrada en los controladores o acceso directo desde toda la aplicación, Las responsabilidades quedan separadas y se pueden probar las reglas de negocio.
 Razón y costo aceptadoSe aceptan más clases y pasos para cada operación. |
 
-| Usar PostgreSQL con migraciones versionadas 
-Alternativa descartada: Base de datos embebida o administración manual del esquema. PostgreSQL ofrece integridad y consultas relacionales apropiadas para citas y movimientos.  
+| Usar PostgreSQL con migraciones versionadas
+Alternativa descartada: Base de datos embebida o administración manual del esquema. PostgreSQL ofrece integridad y consultas relacionales apropiadas para citas y movimientos.
 Razón y costo aceptado: Flyway hace reproducible el esquema, pero exige mantener correctamente el orden de las migraciones. |
 
 ### 3. Decisión más costosa de cambiar
@@ -175,23 +175,23 @@ especialmente en el catálogo de productos y en la agenda.
 
 | Atributo | Estímulo | Entorno | Respuesta | Medida |
 
-| Seguridad | 
+| Seguridad |
 Estímulo: Un usuario sin inicio válido intenta consultar `/api/citas` o modificar un registro
-Entorno: Operación normal, desde la red con un navegador o cliente HTTP 
-Respuesta: El sistema rechaza la solicitud, no modifica datos y indica el estado de autorización correspondiente 
-Medida: El 100 % de solicitudes no autenticadas debe recibir `401 Unauthorized`; ninguna debe cambiar datos 
+Entorno: Operación normal, desde la red con un navegador o cliente HTTP
+Respuesta: El sistema rechaza la solicitud, no modifica datos y indica el estado de autorización correspondiente
+Medida: El 100 % de solicitudes no autenticadas debe recibir `401 Unauthorized`; ninguna debe cambiar datos
 
-| Disponibilidad | 
-Estímulo: La usuaria abre la aplicación y consulta las citas del día durante el horario laboral 
-Entorno: Backend activo, PostgreSQL disponible y conexión normal 
-Respuesta: El sistema carga el inicio de sesión o agenda y permite consultar los datos 
-Medida: El 99 % de las solicitudes durante una jornada debe completarse; recuperación prevista en menos de 5 minutos 
+| Disponibilidad |
+Estímulo: La usuaria abre la aplicación y consulta las citas del día durante el horario laboral
+Entorno: Backend activo, PostgreSQL disponible y conexión normal
+Respuesta: El sistema carga el inicio de sesión o agenda y permite consultar los datos
+Medida: El 99 % de las solicitudes durante una jornada debe completarse; recuperación prevista en menos de 5 minutos
 
-| Rendimiento | 
+| Rendimiento |
 Estímulo: Una usuaria busca 510 productos aplicando filtros de categoría, línea y disponibilidad
-Entorno: Uso normal con hasta 20 usuarios concurrentes y conexión estable 
-Respuesta:El frontend recibe una página filtrada y actualiza el catálogo sin recargar la aplicación completa 
-Medida:El 95 % de las búsquedas debe responder en menos de 2 segundos y el 100 % sin errores internos 
+Entorno: Uso normal con hasta 20 usuarios concurrentes y conexión estable
+Respuesta:El frontend recibe una página filtrada y actualiza el catálogo sin recargar la aplicación completa
+Medida:El 95 % de las búsquedas debe responder en menos de 2 segundos y el 100 % sin errores internos
 
 ### 3. Atributo dispuesto a sacrificar
 
