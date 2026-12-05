@@ -64,6 +64,13 @@ public class SecurityConfig {
     @Bean
     SecretKey claveJwt(@Value("${app.jwt.secret}") String secreto) {
         byte[] bytes = secreto.getBytes(StandardCharsets.UTF_8);
+        if (secreto.isBlank()) {
+            // Sin JWT_SECRET no hay clave publica de respaldo: se crea una temporal y las sesiones se pierden al reiniciar
+            bytes = new byte[32];
+            new java.security.SecureRandom().nextBytes(bytes);
+            org.slf4j.LoggerFactory.getLogger(SecurityConfig.class)
+                    .warn("JWT_SECRET sin definir: se usa una clave temporal; define la variable en el servidor");
+        }
         if (bytes.length < 32) {
             throw new IllegalStateException("JWT_SECRET debe tener al menos 32 caracteres");
         }
