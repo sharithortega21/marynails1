@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { api } from '../api.js'
 import CompraRespaldo from './CompraRespaldo.jsx'
@@ -15,6 +15,10 @@ function Entrada() {
   const [historial, setHistorial] = useState([])
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
+
+  // La misma clave se reenvía si se reintenta; cambia cuando cambia la compra
+  const clave = useRef(crypto.randomUUID())
+  useEffect(() => { clave.current = crypto.randomUUID() }, [lineas, proveedor, fecha])
 
   const cargarHistorial = () => {
     const h = hoy()
@@ -41,7 +45,7 @@ function Entrada() {
       await api.registrarCompra({
         fecha, proveedor,
         detalles: lineas.map((l) => ({ productoId: l.id, cantidad: Number(l.cantidad), costoUnitario: Number(l.costo || 0) })),
-      })
+      }, clave.current)
       setLineas([]); setProveedor(''); setOk('Compra registrada: el inventario ya subió.')
       cargarHistorial()
     } catch (e) { setError(e.message) }

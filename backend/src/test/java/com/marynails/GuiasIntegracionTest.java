@@ -121,4 +121,34 @@ class GuiasIntegracionTest extends ApiBase {
             throw new IllegalStateException(e);
         }
     }
+
+    @Test
+    void compraRepetidaConLaMismaClaveNoSeDuplica() throws Exception {
+        long producto = jdbc.queryForObject("select min(id) from producto", Long.class);
+        String cuerpo = "{\"proveedor\":\"Idem\",\"detalles\":[{\"productoId\":" + producto + ",\"cantidad\":1,\"costoUnitario\":100}]}";
+        int antes = jdbc.queryForObject("select count(*) from compra", Integer.class);
+        String clave = java.util.UUID.randomUUID().toString();
+        var primera = conClave(cuerpo, clave);
+        var segunda = conClave(cuerpo, clave);
+        org.assertj.core.api.Assertions.assertThat(primera.statusCode()).isEqualTo(200);
+        org.assertj.core.api.Assertions.assertThat(segunda.body()).isEqualTo(primera.body());
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject("select count(*) from compra", Integer.class)).isEqualTo(antes + 1);
+    }
+
+    @Test
+    void montoEnormeDaErrorClaroSinDetalles() throws Exception {
+        long producto = jdbc.queryForObject("select min(id) from producto", Long.class);
+        var r = pedir("POST", "/api/compras", sharith,
+                "{\"detalles\":[{\"productoId\":" + producto + ",\"cantidad\":1,\"costoUnitario\":1000000000000000}]}");
+        org.assertj.core.api.Assertions.assertThat(r.estado()).isEqualTo(400);
+        org.assertj.core.api.Assertions.assertThat(r.cuerpo()).doesNotContainIgnoringCase("insert").doesNotContainIgnoringCase("sql");
+    }
+
+    private java.net.http.HttpResponse<String> conClave(String cuerpo, String clave) throws Exception {
+        var req = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + puerto + "/api/compras"))
+                .header("Content-Type", "application/json").header("Authorization", "Bearer " + sharith)
+                .header("Idempotency-Key", clave)
+                .POST(java.net.http.HttpRequest.BodyPublishers.ofString(cuerpo)).build();
+        return http.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+    }
 }

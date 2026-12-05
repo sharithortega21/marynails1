@@ -24,7 +24,8 @@ public class ComprasController {
     }
 
     @PostMapping
-    public CompraDto registrar(@RequestBody CompraIn in) {
-        return compras.registrar(in);
+    public CompraDto registrar(@RequestBody CompraIn in,
+                              @RequestHeader(name = "Idempotency-Key", required = false) String clave) {
+        return compras.registrar(in, clave);
     }
 }

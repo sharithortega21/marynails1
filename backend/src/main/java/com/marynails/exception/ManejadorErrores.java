@@ -3,6 +3,9 @@ package com.marynails.exception;
 import java.util.HashMap;
 import java.util.Map;
 import org.slf4j.Logger;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.TransactionException;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
@@ -39,5 +42,20 @@ public class ManejadorErrores {
         log.error("Base de datos no disponible", ex);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(Map.of("message", "El servicio no está disponible en este momento. Intenta de nuevo."));
+    }
+
+    // El dato no cabe o rompe una restriccion de la base (monto enorme, texto muy largo)
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> datoInvalido(DataIntegrityViolationException ex) {
+        log.warn("Dato rechazado por la base", ex);
+        return ResponseEntity.badRequest().body(Map.of("message", "Revisa los datos: hay un valor demasiado grande, muy largo o repetido."));
+    }
+
+    // Cualquier otro fallo de datos o de transaccion: se registra y no se muestran detalles internos
+    @ExceptionHandler({DataAccessException.class, TransactionException.class})
+    public ResponseEntity<Map<String, String>> falloTecnico(Exception ex) {
+        log.error("Fallo tecnico de datos", ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("message", "No se pudo completar la operación. Intenta de nuevo."));
     }
 }

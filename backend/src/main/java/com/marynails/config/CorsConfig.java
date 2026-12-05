@@ -21,7 +21,7 @@ public class CorsConfig {
         CorsConfiguration c = new CorsConfiguration();
         c.setAllowedOrigins(Arrays.stream(origenes.split(",")).map(String::trim).toList());
         c.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        c.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
+        c.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Idempotency-Key"));
         UrlBasedCorsConfigurationSource fuente = new UrlBasedCorsConfigurationSource();
         fuente.registerCorsConfiguration("/**", c);
         return fuente;

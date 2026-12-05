@@ -18,6 +18,7 @@ async function pedir(ruta, opciones = {}) {
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...opciones.headers,
     },
   })
   if (res.status === 401 && token) {
@@ -71,7 +72,7 @@ export const api = {
   pagosPendientes: () => pedir('/api/citas/pendientes'),
   reglasAgenda: () => pedir('/api/agenda/reglas'),
   compras: (desde, hasta) => pedir('/api/compras?' + new URLSearchParams({ desde, hasta })),
-  registrarCompra: (c) => pedir('/api/compras', { method: 'POST', body: JSON.stringify(c) }),
+  registrarCompra: (c, clave) => pedir('/api/compras', { method: 'POST', body: JSON.stringify(c), headers: { 'Idempotency-Key': clave } }),
   gastos: (desde, hasta) => pedir('/api/gastos?' + new URLSearchParams({ desde, hasta })),
   crearGasto: (g) => pedir('/api/gastos', { method: 'POST', body: JSON.stringify(g) }),
   borrarGasto: (id) => pedir(`/api/gastos/${id}`, { method: 'DELETE' }),

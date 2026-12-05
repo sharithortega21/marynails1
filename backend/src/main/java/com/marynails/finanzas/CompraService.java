@@ -64,8 +64,17 @@ public class CompraService {
                 c.detalles())).toList();
     }
 
+    /** Con clave, repetir la misma peticion devuelve la compra ya registrada en vez de duplicarla. */
     @Transactional
-    public CompraDto registrar(CompraIn in) {
+    public CompraDto registrar(CompraIn in, String clave) {
+        if (clave != null && clave.isBlank()) clave = null;
+        if (clave != null) {
+            if (clave.length() > 80) throw malo("La clave de la petición es demasiado larga");
+            jdbc.query("select pg_advisory_xact_lock(hashtext(?))", rs -> { }, clave);
+            var previa = jdbc.query("select id, fecha from compra where clave_idempotencia = ?",
+                    (rs, i) -> buscar(rs.getLong("id"), rs.getDate("fecha").toLocalDate()), clave);
+            if (!previa.isEmpty()) return previa.get(0);
+        }
         if (in.detalles() == null || in.detalles().isEmpty()) throw malo("Agrega al menos un producto");
         // un producto solo una vez por compra (la clave del detalle es compra + producto)
         Map<Long, LineaIn> lineas = new LinkedHashMap<>();
@@ -82,11 +91,13 @@ public class CompraService {
         LocalDate fecha = in.fecha() != null ? in.fecha() : LocalDate.now();
         String proveedor = in.proveedor() == null || in.proveedor().isBlank() ? null : in.proveedor().trim();
 
+        String claveFinal = clave;
         KeyHolder llave = new GeneratedKeyHolder();
         jdbc.update(con -> {
-            var ps = con.prepareStatement("insert into compra (fecha, proveedor) values (?, ?)", new String[] {"id"});
+            var ps = con.prepareStatement("insert into compra (fecha, proveedor, clave_idempotencia) values (?, ?, ?)", new String[] {"id"});
             ps.setDate(1, java.sql.Date.valueOf(fecha));
             ps.setString(2, proveedor);
+            ps.setString(3, claveFinal);
             return ps;
         }, llave);
         long compraId = llave.getKey().longValue();
@@ -97,7 +108,11 @@ public class CompraService {
             jdbc.update("update producto set stock_actual = stock_actual + ?, por_comprar = 0 where id = ?", l.cantidad(), l.productoId());
             jdbc.update("insert into movimiento (producto_id, fecha, tipo, cantidad) values (?,?, 'ENTRADA', ?)", l.productoId(), java.sql.Date.valueOf(fecha), l.cantidad());
         }
-        return listar(fecha, fecha).stream().filter(c -> c.id() == compraId).findFirst().orElseThrow();
+        return buscar(compraId, fecha);
+    }
+
+    private CompraDto buscar(long id, LocalDate fecha) {
+        return listar(fecha, fecha).stream().filter(c -> c.id() == id).findFirst().orElseThrow();
     }
 
     private static ResponseStatusException malo(String m) {
