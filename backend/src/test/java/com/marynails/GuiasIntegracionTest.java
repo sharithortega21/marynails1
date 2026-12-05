@@ -2,7 +2,14 @@ package com.marynails;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import com.marynails.agenda.dominio.AgendaDelDia;
+import com.marynails.agenda.dominio.Horario;
+import com.marynails.agenda.dominio.Ocupacion;
+import com.marynails.agenda.dominio.ReglaAgenda;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -59,5 +66,38 @@ class GuiasIntegracionTest extends ApiBase {
         var r = pedir("PATCH", "/api/citas/" + primera, mary, "{\"estado\":\"ATENDIDA\"}");
         assertThat(r.estado()).as(r.cuerpo()).isEqualTo(400);
         assertThat(columna(primera, "estado")).isEqualTo("CANCELADA");
+    }
+
+    @Autowired
+    AgendaDelDia agendaReal;
+
+    @Test
+    @DisplayName("Contrato del puerto: el adaptador JPA se comporta igual que la agenda en memoria")
+    void adaptadorCumpleElContrato() throws Exception {
+        LocalDate dia = diaLibre();
+        assertThat(agendaReal.del(dia.plusYears(20))).isEmpty();
+        cita(dia, "09:00");
+        ReglaAgenda reglas = ReglaAgenda.sinCruce().y(ReglaAgenda.cupoDiario(6));
+        assertThat(reglas.incumplimiento(nueva("10:15", 5), agendaReal.del(dia))).isEmpty();
+        assertThat(reglas.incumplimiento(nueva("10:14", 1), agendaReal.del(dia))).isPresent();
+        assertThat(reglas.incumplimiento(nueva("12:00", 6), agendaReal.del(dia))).isPresent();
+    }
+
+    private static Ocupacion nueva(String hora, int turnos) {
+        return new Ocupacion(null, null, "PROGRAMADA", new Horario(LocalTime.parse(hora), 75), turnos);
+    }
+
+    @Test
+    @DisplayName("Atomicidad: si falla la segunda linea de una compra, tampoco queda la primera")
+    void compraAtomica() throws Exception {
+        long a = jdbc.queryForObject("select min(id) from producto", Long.class);
+        long b = jdbc.queryForObject("select max(id) from producto", Long.class);
+        BigDecimal antes = stock(a);
+        long compras = jdbc.queryForObject("select count(*) from compra", Long.class);
+        var r = pedir("POST", "/api/compras", mary, "{\"detalles\":[{\"productoId\":" + a + ",\"cantidad\":1,\"costoUnitario\":1000},"
+                + "{\"productoId\":" + b + ",\"cantidad\":1,\"costoUnitario\":1000000000000000}]}");
+        assertThat(r.estado()).isGreaterThanOrEqualTo(400);
+        assertThat(stock(a)).isEqualByComparingTo(antes);
+        assertThat(jdbc.queryForObject("select count(*) from compra", Long.class)).isEqualTo(compras);
     }
 }
