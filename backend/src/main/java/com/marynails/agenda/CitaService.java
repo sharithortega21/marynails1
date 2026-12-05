@@ -7,6 +7,10 @@ import static com.marynails.agenda.Reglas.noNegativo;
 import static com.marynails.agenda.Reglas.turnos;
 import static com.marynails.agenda.Reglas.valido;
 
+import com.marynails.agenda.dominio.AgendaDelDia;
+import com.marynails.agenda.dominio.Horario;
+import com.marynails.agenda.dominio.Ocupacion;
+import com.marynails.agenda.dominio.ReglaAgenda;
 import com.marynails.catalogo.InventarioService;
 import com.marynails.model.Servicio;
 import com.marynails.repository.ServicioRepository;
@@ -39,15 +43,17 @@ public class CitaService {
     private final ClienteRepository clientes;
     private final CitaRepository citas;
     private final InventarioService inventario;
+    private final AgendaDelDia agenda;
     /** Maximo de personas (turnos) que Mary atiende en un dia: 2 o 3 en la manana y 2 o 3 en la tarde. */
     private final int maximoDia;
 
     public CitaService(ServicioRepository servicios, ClienteRepository clientes, CitaRepository citas,
-                       InventarioService inventario, @Value("${app.agenda.maximo-dia:6}") int maximoDia) {
+                       InventarioService inventario, AgendaDelDia agenda, @Value("${app.agenda.maximo-dia:6}") int maximoDia) {
         this.servicios = servicios;
         this.clientes = clientes;
         this.citas = citas;
         this.inventario = inventario;
+        this.agenda = agenda;
         this.maximoDia = maximoDia;
     }
 
@@ -89,8 +95,7 @@ public class CitaService {
         c.setTurnos((short) turnos);
         if (in.lugar() != null) c.setLugar(valido(in.lugar(), LUGARES, "El lugar no es válido"));
         if (in.observaciones() != null) c.setObservaciones(limpio(in.observaciones()));
-        validarCruce(null, c.getFecha(), c.getHora(), duracion(s, turnos));
-        validarCupo(null, c.getFecha(), turnos);
+        validarAgenda(null, c.getFecha(), c.getHora(), duracion(s, turnos), turnos);
         citas.saveAndFlush(c);
         return citas.detalle(c.getId());
     }
@@ -120,8 +125,7 @@ public class CitaService {
                 || "PROGRAMADA".equals(in.estado());
         if (mueveHorario && !"CANCELADA".equals(c.getEstado()) && !"NO_ASISTIO".equals(c.getEstado())) {
             Servicio s = servicios.findById(c.getServicioId()).orElseThrow(() -> malo("Ese servicio no existe"));
-            validarCruce(id, c.getFecha(), c.getHora(), duracion(s, c.getTurnos()));
-            validarCupo(id, c.getFecha(), c.getTurnos());
+            validarAgenda(id, c.getFecha(), c.getHora(), duracion(s, c.getTurnos()), c.getTurnos());
         }
         citas.flush();
         // Gasto por clientas: si quedo atendida descuenta la receta; si no, devuelve lo descontado
@@ -176,45 +180,11 @@ public class CitaService {
         return min * Math.max(1, turnos);
     }
 
-    /**
-     * Regla: dos citas activas (programadas o atendidas) no pueden cruzarse en el mismo dia.
-     * Una cita ocupa desde su hora hasta su hora + duracion del servicio x turnos.
-     */
-    private void validarCruce(Long idPropio, LocalDate fecha, LocalTime hora, int minutos) {
-        int inicio = hora.toSecondOfDay() / 60;
-        int fin = inicio + minutos;
-        for (CitaDto otra : citas.entre(fecha, fecha)) {
-            if (otra.id().equals(idPropio)) continue;
-            if (!"PROGRAMADA".equals(otra.estado()) && !"ATENDIDA".equals(otra.estado())) continue;
-            int oi = otra.hora().toSecondOfDay() / 60;
-            int dur = (otra.duracionMin() == null ? 60 : otra.duracionMin()) * Math.max(1, otra.turnos());
-            int of = oi + dur;
-            if (inicio < of && oi < fin) {
-                throw malo("Se cruza con la cita de " + otra.cliente() + " (" + reloj(oi) + " a " + reloj(of)
-                        + "). Elige otra hora.");
-            }
-        }
-    }
-
-    /** Regla: maximo de personas por dia (suma de turnos de las citas programadas o atendidas). */
-    private void validarCupo(Long idPropio, LocalDate fecha, int turnos) {
-        int ocupados = citas.entre(fecha, fecha).stream()
-                .filter(o -> !o.id().equals(idPropio))
-                .filter(o -> "PROGRAMADA".equals(o.estado()) || "ATENDIDA".equals(o.estado()))
-                .mapToInt(o -> o.turnos() == null ? 1 : o.turnos())
-                .sum();
-        if (ocupados + turnos > maximoDia) {
-            int libres = Math.max(0, maximoDia - ocupados);
-            throw malo("Ese día ya tiene " + ocupados + (ocupados == 1 ? " persona" : " personas") + " y el máximo es "
-                    + maximoDia + (libres == 0 ? ". Elige otro día." : ": solo queda cupo para " + libres + "."));
-        }
-    }
-
-    private static String reloj(int minutos) {
-        int h = (minutos / 60) % 24;
-        int m = minutos % 60;
-        String sufijo = h < 12 ? "a. m." : "p. m.";
-        int h12 = h % 12 == 0 ? 12 : h % 12;
-        return h12 + ":" + (m < 10 ? "0" : "") + m + " " + sufijo;
+    /** Aplica las reglas del dominio (sin cruces y cupo diario) sobre la agenda de ese dia. */
+    private void validarAgenda(Long idPropio, LocalDate fecha, LocalTime hora, int minutos, int turnos) {
+        Ocupacion nueva = new Ocupacion(idPropio, null, "PROGRAMADA", new Horario(hora, minutos), turnos);
+        ReglaAgenda.sinCruce().y(ReglaAgenda.cupoDiario(maximoDia))
+                .incumplimiento(nueva, agenda.del(fecha))
+                .ifPresent(m -> { throw malo(m); });
     }
 }
