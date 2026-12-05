@@ -191,6 +191,7 @@ public class CitaService {
     /** Aplica las reglas del dominio (sin cruces y cupo diario) sobre la agenda de ese dia. */
     private void validarAgenda(Long idPropio, LocalDate fecha, LocalTime hora, int minutos, int turnos) {
         Ocupacion nueva = new Ocupacion(idPropio, null, "PROGRAMADA", new Horario(hora, minutos), turnos);
+        agenda.bloquear(fecha);
         ReglaAgenda.sinCruce().y(ReglaAgenda.cupoDiario(maximoDia))
                 .incumplimiento(nueva, agenda.del(fecha))
                 .ifPresent(m -> { throw malo(m); });

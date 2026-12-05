@@ -100,4 +100,25 @@ class GuiasIntegracionTest extends ApiBase {
         assertThat(stock(a)).isEqualByComparingTo(antes);
         assertThat(jdbc.queryForObject("select count(*) from compra", Long.class)).isEqualTo(compras);
     }
+
+    @Test
+    @DisplayName("Concurrencia: dos solicitudes a la misma hora confirman exactamente una")
+    void dosSolicitudesSimultaneas() throws Exception {
+        long c = nuevaClienta("Concurrencia " + System.nanoTime());
+        long s = servicio("Uñas tradicional dama (manos y pies)");
+        for (int i = 0; i < 10; i++) {
+            LocalDate dia = LocalDate.of(2050, 1, 1).plusDays(System.nanoTime() % 5000);
+            var a = java.util.concurrent.CompletableFuture.supplyAsync(() -> estado(c, s, dia));
+            var b = java.util.concurrent.CompletableFuture.supplyAsync(() -> estado(c, s, dia));
+            assertThat(java.util.List.of(a.get(), b.get())).containsExactlyInAnyOrder(200, 400);
+        }
+    }
+
+    private int estado(long clienta, long servicio, LocalDate dia) {
+        try {
+            return nuevaCita(clienta, servicio, dia, "09:00").estado();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
 }

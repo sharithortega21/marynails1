@@ -5,6 +5,7 @@ import com.marynails.agenda.dominio.Horario;
 import com.marynails.agenda.dominio.Ocupacion;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /** Adaptador del puerto AgendaDelDia sobre el repositorio JPA. */
@@ -13,8 +14,17 @@ class AgendaJpa implements AgendaDelDia {
 
     private final CitaRepository citas;
 
-    AgendaJpa(CitaRepository citas) {
+    private final JdbcTemplate jdbc;
+
+    AgendaJpa(CitaRepository citas, JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.citas = citas;
+    }
+
+    /** Candado de PostgreSQL por fecha: dos solicitudes del mismo dia se validan una despues de la otra. */
+    @Override
+    public void bloquear(LocalDate fecha) {
+        jdbc.query("select pg_advisory_xact_lock(?)", (org.springframework.jdbc.core.ResultSetExtractor<Void>) rs -> null, fecha.toEpochDay());
     }
 
     @Override
