@@ -1,7 +1,7 @@
 # Pruebas del CRUD de Servicios
 
 Pruebas hechas contra el backend corriendo en local (PostgreSQL 16), con un usuario autenticado.
-Se pueden repetir con la colección `docs/postman/MaryNails_Servicios.postman_collection.json`.
+Se pueden repetir con la colección `docs/pruebas/postman/MaryNails_Servicios.postman_collection.json`.
 
 | N.º | Petición | Resultado esperado | Resultado obtenido |
 |---|---|---|---|
@@ -32,5 +32,5 @@ Se pueden repetir con la colección `docs/postman/MaryNails_Servicios.postman_co
 
 ## Capturas de Postman
 
-Las capturas de Postman las toma cada integrante en su computador siguiendo `docs/GUIA_ENTREGA_SPRING_BOOT.md`
-(importar la colección y ejecutar las 11 peticiones en orden) y las guarda en `docs/capturas/postman/`.
+Las capturas de Postman las toma cada integrante en su computador siguiendo `docs/guias/GUIA_ENTREGA_SPRING_BOOT.md`
+(importar la colección y ejecutar las 11 peticiones en orden) y las guarda en `docs/pruebas/capturas/postman/`.

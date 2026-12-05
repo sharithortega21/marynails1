@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Mary Nails · Borrar los datos de demostracion antes del uso real
 -- =====================================================================
--- CUANDO: una sola vez, al pasar a produccion (ver docs/PASO_A_PRODUCCION.md).
+-- CUANDO: una sola vez, al pasar a produccion (ver docs/guias/PASO_A_PRODUCCION.md).
 -- ANTES:  en Render, poner DEMO_DATOS=false y redesplegar. Si no, al reiniciar
 --         el servidor vuelve a crear las clientas y citas de ejemplo.
 -- DONDE:  Supabase > SQL Editor (o pgAdmin conectado a Supabase).

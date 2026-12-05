@@ -6,3 +6,12 @@ Autores:
 •	Nicolás Gutiérrez Santiago
 •	Sharith Stefany Ortega Robles
 Docente: Fanny Casadiego Chiquillo
+
+
+## Carpetas
+
+- arquitectura: decisiones y modelo de datos
+- documentos: documentos Word
+- guias: guias del proyecto
+- pruebas: pruebas, Postman y capturas
+- gestion: tareas, Jira y plantilla

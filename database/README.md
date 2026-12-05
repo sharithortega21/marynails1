@@ -17,4 +17,4 @@
 ## Tablas
 
 `sector`, `servicio`, `cliente`, `producto`, `color`, `receta`, `cita`, `compra`, `detalle_compra`, `movimiento`, `gasto` y `usuario`.
-Diagrama entidad-relación: `docs/modelo-de-datos/`.
+Diagrama entidad-relación: `docs/arquitectura/modelo-de-datos/`.

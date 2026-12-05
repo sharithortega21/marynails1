@@ -9,12 +9,12 @@ Base de datos: **PostgreSQL** (la guía usa MySQL como ejemplo; usamos PostgreSQ
 |---|---|
 | El proyecto está en `backend/` y el `pom.xml` queda en `backend/pom.xml` | `backend/pom.xml` |
 | La entidad tiene `model`, `repository`, `service` y `controller` | `backend/src/main/java/com/marynails/` (carpetas con esos nombres) |
-| El CRUD funciona: crear, listar, consultar por id, actualizar, eliminar | `controller/ServicioController.java` · resultados en `docs/PRUEBAS_API.md` |
+| El CRUD funciona: crear, listar, consultar por id, actualizar, eliminar | `controller/ServicioController.java` · resultados en `docs/pruebas/PRUEBAS_API.md` |
 | Al menos dos validaciones que responden 400 con mensaje claro | `model/Servicio.java` (`@NotBlank`, `@Positive`, `@Pattern`) y `exception/ManejadorErrores.java` |
 | Conexión a la BD con la contraseña fuera del repositorio | `application.properties` lee `DB_PASSWORD` de una variable de entorno; ejemplo en `.env.example` |
 | Una página del frontend muestra datos reales con `fetch` | `frontend/src/components/Servicios.jsx` y `frontend/src/api.js` |
-| Cada integrante tiene al menos un commit y un Pull Request | Ver `docs/TAREAS_INTEGRANTES.md` |
-| Las capturas de Postman están en `docs/` | `docs/postman/` (colección) y `docs/capturas/` |
+| Cada integrante tiene al menos un commit y un Pull Request | Ver `docs/gestion/TAREAS_INTEGRANTES.md` |
+| Las capturas de Postman están en `docs/` | `docs/pruebas/postman/` (colección) y `docs/pruebas/capturas/` |
 
 ## Los endpoints (API de servicios)
 
@@ -66,7 +66,7 @@ Todas piden iniciar sesión (token JWT): sin token responden **401**.
 2. Variables de entorno del backend (ver `.env.example`): `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_CORREO`, `ADMIN_CLAVE`, `MARY_CORREO`, `MARY_CLAVE`.
 3. Backend (desde `backend/`): `./mvnw spring-boot:run` (en Windows: `mvnw.cmd spring-boot:run`). No hace falta instalar Maven: el proyecto trae su propio ejecutable. Queda en http://localhost:8080. Flyway crea las tablas solo.
 4. Frontend (desde `frontend/`): `npm install` y luego `npm run dev`. Queda en http://localhost:5173.
-5. Probar la API: importar `docs/postman/MaryNails_Servicios.postman_collection.json` en Postman, poner el correo y la clave en la petición 0 y ejecutar en orden.
+5. Probar la API: importar `docs/pruebas/postman/MaryNails_Servicios.postman_collection.json` en Postman, poner el correo y la clave en la petición 0 y ejecutar en orden.
 
 ## CORS
 

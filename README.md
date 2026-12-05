@@ -8,11 +8,11 @@ Autora: Sharith Stefany Ortega Robles. Universidad de Pamplona. Ingeniería de S
 - `backend/`  API REST (Spring Boot, Java 21, JPA/Hibernate, Flyway)
 - `frontend/` Aplicación web (React con Vite, JavaScript)
 - `database/` Scripts de PostgreSQL (crear, llenar y consultar la base)
-- `docs/`     Documentación, pruebas, Postman y decisiones (`docs/adr/`)
+- `docs/`     Documentación, pruebas, Postman y decisiones (`docs/arquitectura/adr/`)
 - `.github/workflows/` Integración continua
 
-Explicación detallada de cada carpeta: [`docs/ESTRUCTURA_DEL_PROYECTO.md`](docs/ESTRUCTURA_DEL_PROYECTO.md).
-Entrega de la guía de Spring Boot (CRUD de Servicio): [`docs/GUIA_ENTREGA_SPRING_BOOT.md`](docs/GUIA_ENTREGA_SPRING_BOOT.md).
+Explicación detallada de cada carpeta: [`docs/guias/ESTRUCTURA_DEL_PROYECTO.md`](docs/guias/ESTRUCTURA_DEL_PROYECTO.md).
+Entrega de la guía de Spring Boot (CRUD de Servicio): [`docs/guias/GUIA_ENTREGA_SPRING_BOOT.md`](docs/guias/GUIA_ENTREGA_SPRING_BOOT.md).
 
 ## Lo que ya funciona (prototipo)
 Inicio de sesión, Inicio con citas de hoy y alertas, Agenda con turnos, Clientas con recontacto, CRUD de Servicios, catálogo con 510 colores (Masglo, Gel Evolution y Gelpolish), Compras con registro de entradas y Finanzas con ingresos y gastos.

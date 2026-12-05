@@ -1,6 +1,6 @@
 # Paso a producción (uso real con Mary)
 
-> Para la feria **no** hace falta: se usa el modo demostración (`DEMO_DATOS=true`), que se renueva sola cada día a las 4:00 a. m.. Ver `docs/GUION_FERIA.md`.
+> Para la feria **no** hace falta: se usa el modo demostración (`DEMO_DATOS=true`), que se renueva sola cada día a las 4:00 a. m.. Ver `docs/guias/GUION_FERIA.md`.
 
 Lista para dejar el sistema listo con datos reales. Se hace una sola vez y en este orden.
 
@@ -27,7 +27,7 @@ La última consulta debe mostrar 0 clientas, 0 citas, 0 gastos y 0 compras. Se c
 Cada una entra al sistema y toca el ícono de **llave** (arriba a la derecha, junto a su nombre). Pide la clave actual y una nueva de al menos 10 caracteres.
 
 ## 6. Cargar los datos reales
-Llenar `docs/Plantilla_datos_reales_MaryNails.xlsx` (celdas amarillas):
+Llenar `docs/gestion/Plantilla_datos_reales_MaryNails.xlsx` (celdas amarillas):
 - **Clientas**: nombre, teléfono, dirección, barrio, frecuencia; salud solo con autorización.
 - **Productos**: cuántos hay, cómo se gasta (fijo, por clientas o por tiempo), cuánto dura, mínimo y crítico.
 - **Colores**: cuántos frascos de cada color tiene Mary.
