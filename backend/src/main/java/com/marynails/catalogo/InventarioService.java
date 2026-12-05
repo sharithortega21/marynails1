@@ -42,12 +42,8 @@ public class InventarioService {
                 "select producto_id from receta where servicio_id = ?", Long.class, servicioId);
         for (Long productoId : receta) {
             Producto p = productos.findById(productoId).orElse(null);
-            if (p == null || !"CONSUMO".equals(p.getModoControl()) || p.getRendimiento() == null
-                    || p.getRendimiento().signum() <= 0) {
-                continue;
-            }
-            BigDecimal gasto = BigDecimal.valueOf(Math.max(1, turnos))
-                    .divide(p.getRendimiento(), 2, RoundingMode.HALF_UP);
+            if (p == null) continue;
+            BigDecimal gasto = PoliticaGasto.para(p.getModoControl()).gasto(turnos, p.getRendimiento());
             BigDecimal real = gasto.min(p.getStockActual()); // el stock nunca queda negativo
             if (real.signum() <= 0) continue;
             p.setStockActual(p.getStockActual().subtract(real));
