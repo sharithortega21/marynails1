@@ -1,7 +1,10 @@
 package com.marynails.catalogo;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +27,8 @@ public class ProductoService {
                         Boolean esHabitual, String imagenUrl, Boolean respaldo,
                         String linea, String codigo, String acabado, String familiaColor, String hex) {}
 
+    public record ConteoDto(String nombre, long total, long tengo) {}
+
     private static final Set<String> MODOS = Set.of("MANUAL", "CONSUMO", "TIEMPO");
 
     private final ProductoRepository productos;
@@ -34,6 +39,25 @@ public class ProductoService {
         this.productos = productos;
         this.movimientos = movimientos;
         this.colores = colores;
+    }
+
+    public Page<ProductoDto> listar(String categoria, String linea, boolean soloHabituales, boolean soloTengo,
+                                    String q, boolean ocultos, int pagina, int tamano) {
+        int t = Math.max(1, Math.min(tamano, 500));
+        return productos.buscar(categoria.trim(), linea.trim(), soloHabituales, soloTengo, q.trim(), ocultos,
+                PageRequest.of(Math.max(0, pagina), t));
+    }
+
+    public ProductoDto detalle(Long id) {
+        return productos.detalle(id);
+    }
+
+    public List<ConteoDto> categorias() {
+        return productos.categorias().stream().map(c -> new ConteoDto(c.getNombre(), c.getTotal(), c.getTengo())).toList();
+    }
+
+    public List<ConteoDto> lineas() {
+        return productos.lineas().stream().map(c -> new ConteoDto(c.getNombre(), c.getTotal(), c.getTengo())).toList();
     }
 
     @Transactional

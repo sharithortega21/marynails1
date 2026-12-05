@@ -15,7 +15,7 @@ class ReglaDeCapasTest {
     @Test
     void controladoresRevisadosNoUsanRepositorios() throws IOException {
         for (String archivo : List.of("compras/ListaComprasController.java", "controller/ServicioController.java",
-                "finanzas/ComprasController.java")) {
+                "finanzas/ComprasController.java", "catalogo/ProductoController.java", "auth/AuthController.java")) {
             assertThat(Files.readString(RAIZ.resolve(archivo))).as(archivo).doesNotContainPattern("private final \\w*(Repository|JdbcTemplate)\\b");
         }
     }

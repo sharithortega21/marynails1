@@ -4,19 +4,16 @@ import org.springframework.http.HttpStatus;
 
 import java.util.List;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
 public class ProductoController {
 
-    private final ProductoRepository repo;
     private final ProductoService servicio;
     private final InventarioService inventario;
 
-    public ProductoController(ProductoRepository repo, ProductoService servicio, InventarioService inventario) {
-        this.repo = repo;
+    public ProductoController(ProductoService servicio, InventarioService inventario) {
         this.servicio = servicio;
         this.inventario = inventario;
     }
@@ -61,14 +58,12 @@ public class ProductoController {
             @RequestParam(defaultValue = "false") boolean ocultos,
             @RequestParam(defaultValue = "0") int pagina,
             @RequestParam(defaultValue = "100") int tamano) {
-        int t = Math.max(1, Math.min(tamano, 500));
-        return repo.buscar(categoria.trim(), linea.trim(), soloHabituales, soloTengo, q.trim(), ocultos,
-                PageRequest.of(Math.max(0, pagina), t));
+        return servicio.listar(categoria, linea, soloHabituales, soloTengo, q, ocultos, pagina, tamano);
     }
 
     @GetMapping("/productos/{id}")
     public ProductoDto detalle(@PathVariable Long id) {
-        return repo.detalle(id);
+        return servicio.detalle(id);
     }
 
     /** Agrega un producto o un color nuevo al inventario. */
@@ -90,14 +85,12 @@ public class ProductoController {
     }
 
     @GetMapping("/categorias")
-    public List<ConteoDto> categorias() {
-        return repo.categorias().stream().map(c -> new ConteoDto(c.getNombre(), c.getTotal(), c.getTengo())).toList();
+    public List<ProductoService.ConteoDto> categorias() {
+        return servicio.categorias();
     }
 
     @GetMapping("/lineas-color")
-    public List<ConteoDto> lineas() {
-        return repo.lineas().stream().map(c -> new ConteoDto(c.getNombre(), c.getTotal(), c.getTengo())).toList();
+    public List<ProductoService.ConteoDto> lineas() {
+        return servicio.lineas();
     }
-
-    public record ConteoDto(String nombre, long total, long tengo) {}
 }
