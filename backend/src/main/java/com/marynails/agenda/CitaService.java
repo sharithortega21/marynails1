@@ -8,6 +8,7 @@ import static com.marynails.agenda.Reglas.turnos;
 import static com.marynails.agenda.Reglas.valido;
 
 import com.marynails.agenda.dominio.AgendaDelDia;
+import com.marynails.agenda.dominio.Cobro;
 import com.marynails.agenda.dominio.Horario;
 import com.marynails.agenda.dominio.Ocupacion;
 import com.marynails.agenda.dominio.ReglaAgenda;
@@ -122,10 +123,17 @@ public class CitaService {
         }
         if (in.observaciones() != null) c.setObservaciones(limpio(in.observaciones()));
         boolean mueveHorario = in.fecha() != null || in.hora() != null || in.turnos() != null || in.servicioId() != null
-                || "PROGRAMADA".equals(in.estado());
+                || "PROGRAMADA".equals(in.estado()) || "ATENDIDA".equals(in.estado());
         if (mueveHorario && !"CANCELADA".equals(c.getEstado()) && !"NO_ASISTIO".equals(c.getEstado())) {
             Servicio s = servicios.findById(c.getServicioId()).orElseThrow(() -> malo("Ese servicio no existe"));
             validarAgenda(id, c.getFecha(), c.getHora(), duracion(s, c.getTurnos()), c.getTurnos());
+        }
+        if (in.valorPagado() != null) {
+            try {
+                new Cobro(c.getPrecioCobrado(), c.getExtraDiseno(), c.getValorPagado());
+            } catch (IllegalArgumentException e) {
+                throw malo(e.getMessage());
+            }
         }
         citas.flush();
         // Gasto por clientas: si quedo atendida descuenta la receta; si no, devuelve lo descontado
